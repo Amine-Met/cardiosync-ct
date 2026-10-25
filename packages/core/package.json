@@ -1,28 +1,17 @@
 {
-  "name": "core",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "12.15.0",
-      "onFail": "download"
-    }
-  },
-  "packageManager": "pnpm@12.15.0",
+  "name": "@app/core",
+  "version": "0.0.0",
+  "private": true,
   "type": "module",
-  "devDependencies": {
-    "typescript": "^7.0.2",
-    "vitest": "^5.0.5"
+  "exports": {
+    ".": "./src/index.ts"
   },
-  "dependencies": {
-    "zod": "^4.6.7"
+  "scripts": {
+    "test:run": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.5"
   }
 }

@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "pnpm --filter web dev",
+    "test": "pnpm --filter @app/core test:run",
+    "typecheck": "pnpm --filter @app/core typecheck"
   },
   "keywords": [],
   "author": "",
