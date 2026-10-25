@@ -157,16 +157,30 @@ export function EcgChart({
   );
 
   /* Libellé de l'empreinte, placé du côté où il y a de la place */
-  const fpLabel = footprint
-    ? `${scannerLabel} · ${tr} ms · ${Math.round(footprint.startMs)}–${Math.round(footprint.endMs)} ms`
-    : "Résolution temporelle non renseignée";
-  const fpLabelW = textWidth(fpLabel, 11.5);
   const fpX1 = footprint ? x(footprint.startMs) : x(0);
   const fpX2 = footprint ? x(footprint.endMs) : x(0);
-  const labelRight = fpX2 + 10 + fpLabelW <= W - RIGHT || fpX2 - LEFT < W - RIGHT - fpX2;
-
   return (
     <figure className="m-0">
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+        {footprint ? (
+          <span className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 font-semibold text-violet-800">
+            <i className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: C.footprint }} />
+            {scannerLabel}
+            <span className="font-mono">{tr} ms</span>
+            <span className="font-normal text-violet-600">·</span>
+            <span className="font-mono">
+              {Math.round(footprint.startMs)}–{Math.round(footprint.endMs)} ms
+            </span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold text-slate-500">
+            {scannerLabel} : résolution temporelle non renseignée
+          </span>
+        )}
+        <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold text-slate-700">
+          Phase <span className="font-mono">{Math.round(phasePercent)} % · {Math.round(centerMs)} ms</span>
+        </span>
+      </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full select-none" role="img"
         aria-label={`ECG pédagogique, R–R ${Math.round(rrMs)} ms (plage ${Math.round(minRrMs)}–${Math.round(maxRrMs)} ms), phase ${Math.round(phasePercent)} %`}>
         <defs>
@@ -257,18 +271,10 @@ export function EcgChart({
             height={LANE_H} rx={6} fill={`url(#${hatchId})`} />
         )}
         {footprint && (
-          <rect x={fpX1} y={LANE3_Y} width={fpX2 - fpX1} height={LANE_H} rx={6} fill={C.footprint} />
+          <rect x={fpX1} y={LANE3_Y} width={fpX2 - fpX1} height={LANE_H} rx={6} fill={C.footprint}>
+            <title>{`${scannerLabel} · ${tr} ms · ${Math.round(footprint.startMs)}–${Math.round(footprint.endMs)} ms`}</title>
+          </rect>
         )}
-        <text
-          x={footprint ? (labelRight ? fpX2 + 10 : fpX1 - 10) : x(0) + 10}
-          y={LANE3_Y + 15}
-          textAnchor={footprint && !labelRight ? "end" : "start"}
-          fontSize={11.5}
-          fontWeight={700}
-          fill={footprint ? C.footprint : C.muted}
-        >
-          {fpLabel}
-        </text>
 
         {/* ---------- Axe en ms ---------- */}
         {msTicks.map((t) => (
