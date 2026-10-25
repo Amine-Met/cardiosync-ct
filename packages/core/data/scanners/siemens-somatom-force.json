@@ -1,0 +1,13 @@
+{
+  "id": "siemens-somatom-force",
+  "vendor": "Siemens Healthineers",
+  "model": "SOMATOM Force",
+  "architecture": "dual-source",
+  "detector": "energy-integrating",
+  "rotationTime": { "value": 250, "unit": "ms", "status": "to-verify", "source": { "label": "Fiche technique constructeur (à renseigner)" } },
+  "nativeTemporalResolution": { "value": 66, "unit": "ms", "status": "to-verify", "method": "Valeur constructeur, dual-source", "source": { "label": "Fiche technique constructeur (à renseigner)" } },
+  "zCoverage": { "value": 57.6, "unit": "mm", "status": "to-verify", "source": { "label": "Fiche technique constructeur (à renseigner)" } },
+  "ecgModes": ["prospective-sequential", "retrospective-spiral", "high-pitch-spiral"],
+  "motionCorrection": [],
+  "dataVersion": "2026.10-draft"
+}
