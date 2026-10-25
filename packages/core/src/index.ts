@@ -7,3 +7,4 @@ export * from "./rules/phaseWindows";
 export * from "./rules/acquisitionModes";
 export * from "./injection";
 export * from "./models/enhancement";
+export * from "./rules/injectionChecks";

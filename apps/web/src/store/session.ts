@@ -12,6 +12,18 @@ export interface SessionData {
   scannerId: string;
   weightKg: number;
   tubeVoltageKv: TubeVoltageKv;
+  concentration: number;
+  flowRate: number;
+  volumeMl: number;
+  flushMl: number;
+  scanDurationS: number;
+  thresholdHu: number;
+  delayS: number;
+  arrivalS: number;
+  ivGauge: "18" | "20" | "22";
+  maxRateMlS: number | null;
+  contrastReaction: boolean;
+  referenceHu: number | null;
 }
 
 interface SessionStore extends SessionData {
@@ -28,7 +40,19 @@ const DEFAULTS: SessionData = {
   manualPhase: 40,
   scannerId: scanners[0]?.id ?? "",
   weightKg: 78,
-  tubeVoltageKv: 100,
+  tubeVoltageKv: 100,  
+  concentration: 350,
+  flowRate: 5,
+  volumeMl: 55,
+  flushMl: 40,
+  scanDurationS: 2,
+  thresholdHu: 120,
+  delayS: 6,
+  arrivalS: 14,
+  ivGauge: "20",
+  maxRateMlS: null,
+  contrastReaction: false,
+  referenceHu: null,
 };
 
 export const useSession = create<SessionStore>()((set) => ({

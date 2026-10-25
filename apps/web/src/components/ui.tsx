@@ -41,3 +41,24 @@ export function Segmented<T extends string>({
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <section className={`rounded-2xl bg-white p-4 shadow-sm ${className}`}>{children}</section>;
 }
+
+/** Format français : 1,75 au lieu de 1.75 */
+export const fmt = (n: number, digits = 0) =>
+  n.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+export function Slider({
+  label, display, value, min, max, step = 1, onChange,
+}: {
+  label: string; display: string; value: number; min: number; max: number; step?: number;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <label className="grid gap-1 text-sm font-medium text-slate-600">
+      <span className="flex justify-between gap-2">
+        {label} <b className="font-mono text-slate-900">{display}</b>
+      </span>
+      <input type="range" min={min} max={max} step={step} value={value}
+        onChange={(e) => onChange(Number(e.target.value))} />
+    </label>
+  );
+}
