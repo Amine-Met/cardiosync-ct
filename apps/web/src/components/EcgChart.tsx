@@ -1,0 +1,150 @@
+import { scaleLinear } from "d3-scale";
+import {
+  illustrativeEcg,
+  illustrativePhases,
+  phaseToMs,
+  reconstructionWindow,
+  type TimeWindow,
+} from "@app/core";
+
+interface EcgChartProps {
+  rrMs: number;
+  phasePercent: number;
+  temporalResolutionMs: number | null;
+  scannerLabel: string;
+}
+
+const W = 1000;
+const H = 280;
+const LEFT = 56;
+const RIGHT = 16;
+const TRACE_TOP = 44;
+const TRACE_BOTTOM = 190;
+const LANE_Y = 204;
+const LANE_H = 22;
+const AXIS_Y = 250;
+
+const COLORS = {
+  paper: "#FFFBFA",
+  gridSmall: "#F6DEDB",
+  gridLarge: "#EDC2BE",
+  trace: "#14202E",
+  systole: "#F4BE8C",
+  endSystole: "#D46F22",
+  diastole: "#3C7FC4",
+  footprint: "#7446D0",
+};
+
+export function EcgChart({ rrMs, phasePercent, temporalResolutionMs, scannerLabel }: EcgChartProps) {
+  const fromMs = -200;
+  const toMs = rrMs + 150;
+  const x = scaleLinear().domain([fromMs, toMs]).range([LEFT, W - RIGHT]);
+  const y = scaleLinear().domain([-0.35, 1.1]).range([TRACE_BOTTOM, TRACE_TOP]);
+
+  const path = illustrativeEcg(rrMs, fromMs, toMs)
+    .map((p, i) => `${i === 0 ? "M" : "L"}${x(p.tMs).toFixed(1)},${y(p.amplitude).toFixed(1)}`)
+    .join("");
+
+  const phases = illustrativePhases(rrMs);
+  const centerMs = phaseToMs(phasePercent, rrMs);
+  const footprint = temporalResolutionMs ? reconstructionWindow(centerMs, temporalResolutionMs) : null;
+
+  // Papier ECG : 40 ms = 1 mm, 200 ms = 5 mm à 25 mm/s
+  const grid: number[] = [];
+  for (let t = Math.ceil(fromMs / 40) * 40; t <= toMs; t += 40) grid.push(t);
+  const msTicks: number[] = [];
+  for (let t = 0; t <= toMs; t += 100) msTicks.push(t);
+  const pctTicks = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+
+  const band = (w: TimeWindow, color: string, label: string) => {
+    const x1 = x(Math.max(0, w.startMs));
+    const x2 = x(Math.min(rrMs, w.endMs));
+    if (x2 <= x1) return null;
+    return (
+      <g key={label}>
+        <rect x={x1} y={LANE_Y} width={x2 - x1} height={LANE_H} rx={5} fill={color} />
+        {x2 - x1 > 60 && (
+          <text x={(x1 + x2) / 2} y={LANE_Y + 15} textAnchor="middle" fontSize={12} fontWeight={700} fill="white">
+            {label}
+          </text>
+        )}
+      </g>
+    );
+  };
+
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className="h-auto w-full"
+      role="img"
+      aria-label={`ECG pédagogique, R–R ${Math.round(rrMs)} ms, phase ${phasePercent} %`}
+    >
+      {/* Papier millimétré */}
+      <rect x={LEFT} y={TRACE_TOP - 10} width={W - LEFT - RIGHT} height={TRACE_BOTTOM - TRACE_TOP + 10} fill={COLORS.paper} />
+      {grid.map((t) => (
+        <line
+          key={t}
+          x1={x(t)}
+          x2={x(t)}
+          y1={TRACE_TOP - 10}
+          y2={TRACE_BOTTOM}
+          stroke={t % 200 === 0 ? COLORS.gridLarge : COLORS.gridSmall}
+          strokeWidth={t % 200 === 0 ? 1 : 0.6}
+        />
+      ))}
+
+      {/* Phases physiologiques (ILLUS) */}
+      <text x={LEFT - 8} y={LANE_Y + 15} textAnchor="end" fontSize={11} className="fill-slate-500">
+        Phases
+      </text>
+      {band(phases.systole, COLORS.systole, "Systole")}
+      {band(phases.endSystole, COLORS.endSystole, "Télésystole")}
+      {band(phases.diastole, COLORS.diastole, "Diastole")}
+
+      {/* Empreinte temporelle du scanner */}
+      {footprint && (
+        <g>
+          <rect
+            x={x(footprint.startMs)}
+            y={TRACE_TOP - 10}
+            width={x(footprint.endMs) - x(footprint.startMs)}
+            height={LANE_Y + LANE_H + 4 - (TRACE_TOP - 10)}
+            rx={5}
+            fill={COLORS.footprint}
+            fillOpacity={0.1}
+            stroke={COLORS.footprint}
+            strokeWidth={2.2}
+          />
+          <text x={x(centerMs)} y={TRACE_TOP - 16} textAnchor="middle" fontSize={12} fontWeight={700} fill={COLORS.footprint}>
+            {scannerLabel} · {temporalResolutionMs} ms
+          </text>
+        </g>
+      )}
+
+      {/* Tracé */}
+      <path d={path} fill="none" stroke={COLORS.trace} strokeWidth={2.2} strokeLinejoin="round" />
+      <text x={x(0)} y={y(1.1) - 4} textAnchor="middle" fontSize={12} fontWeight={700} className="fill-slate-500">R</text>
+      <text x={x(rrMs)} y={y(1.1) - 4} textAnchor="middle" fontSize={12} fontWeight={700} className="fill-slate-500">R′</text>
+
+      {/* Axe en % du R–R */}
+      {pctTicks.map((p) => (
+        <text key={p} x={x((p / 100) * rrMs)} y={14} textAnchor="middle" fontSize={10} className="fill-slate-500 font-mono">
+          {p}%
+        </text>
+      ))}
+
+      {/* Axe en ms */}
+      {msTicks.map((t) => (
+        <g key={t}>
+          <line x1={x(t)} x2={x(t)} y1={AXIS_Y - 12} y2={AXIS_Y - 8} className="stroke-slate-400" />
+          <text x={x(t)} y={AXIS_Y + 4} textAnchor="middle" fontSize={10} className="fill-slate-500 font-mono">
+            {t}
+          </text>
+        </g>
+      ))}
+      <text x={W - RIGHT} y={AXIS_Y + 22} textAnchor="end" fontSize={10.5} className="fill-slate-500">
+        ms après R
+      </text>
+    </svg>
+  );
+}
