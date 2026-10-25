@@ -5,3 +5,5 @@ export * from "./models/ecg";
 export * from "./variability";
 export * from "./rules/phaseWindows";
 export * from "./rules/acquisitionModes";
+export * from "./injection";
+export * from "./models/enhancement";
