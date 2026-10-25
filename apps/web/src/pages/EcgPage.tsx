@@ -1,19 +1,11 @@
-import {
-  assessModes,
-  evaluatePhase,
-  getScanner,
-  nativeTemporalResolutionMs,
-  parseRrList,
-  phaseUncertainty,
-  rrStatsFromList,
-  rrStatsFromRange,
-  scanners,
-  type ModeStatus,
-  type PhaseLevel,
-} from "@app/core";
 import { EcgChart } from "../components/EcgChart";
 import { Card, Metric, Segmented } from "../components/ui";
 import { useSession } from "../store/session";
+
+import { nativeTemporalResolutionMs, scanners, type ModeStatus, type PhaseLevel } from "@app/core";
+import { useEcgModel } from "../hooks/useEcgModel";
+
+import { ScannerSpecs } from "../components/ScannerSpecs";
 
 const LEVEL_UI: Record<PhaseLevel, { icon: string; title: string; box: string }> = {
   candidate: { icon: "✓", title: "Fenêtre candidate", box: "border-green-300 bg-green-50" },
@@ -35,21 +27,9 @@ const WINDOW_LABEL = { diastasis: "Diastasis", "end-systole": "Télésystole" } 
 export function EcgPage() {
   const s = useSession();
   const { update } = s;
+  
+  const { scanner, tr, measured, stats, ev, uncertainty, modes } = useEcgModel();
 
-  const scanner = getScanner(s.scannerId);
-  const tr = scanner ? nativeTemporalResolutionMs(scanner) : null;
-
-  const measured = parseRrList(s.rrText);
-  const stats = measured ? rrStatsFromList(measured) : rrStatsFromRange(s.heartRate, s.variability);
-
-  const ev = evaluatePhase({
-    stats,
-    irregular: s.rhythm === "irregular",
-    temporalResolutionMs: tr,
-    manualPhasePercent: s.phaseMode === "manual" ? s.manualPhase : null,
-  });
-  const uncertainty = phaseUncertainty(Math.min(100, ev.phasePercent), stats);
-  const modes = scanner ? assessModes(scanner, ev) : [];
   const ui = LEVEL_UI[ev.level];
 
   const candidates = [
@@ -116,11 +96,22 @@ export function EcgPage() {
             {scanners.map((sc) => (
               <option key={sc.id} value={sc.id}>
                 {sc.model} · {nativeTemporalResolutionMs(sc) ?? "?"} ms
+                {sc.rotationTime.value ? ` · rot. ${(sc.rotationTime.value / 1000).toFixed(2).replace(".", ",")} s` : ""}
               </option>
             ))}
           </select>
         </label>
       </Card>
+      
+        {scanner && (
+        <Card className="space-y-2">
+          <h2 className="font-bold">
+            {scanner.model}
+            {scanner.detectorConfiguration && <span className="ml-2 text-sm font-normal text-slate-500">{scanner.detectorConfiguration}</span>}
+          </h2>
+          <ScannerSpecs scanner={scanner} />
+        </Card>
+      )}
 
       <Card className="space-y-3">
         <EcgChart

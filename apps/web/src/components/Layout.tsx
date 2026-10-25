@@ -5,7 +5,8 @@ import { useSession } from "../store/session";
 
 const TABS = [
   { to: "/ecg", label: "ECG & Acquisition" },
-  { to: "/injection", label: "Injection" },
+  { to: "/injection", label: "Injection" },  
+  { to: "/summary", label: "Résumé" },
 ];
 
 function Chip({ children }: { children: React.ReactNode }) {
@@ -47,8 +48,10 @@ export function Layout() {
         <div className="mx-auto flex max-w-5xl flex-wrap gap-1.5 px-4 pb-2">
           <Chip>{measured ? "R–R mesurés" : `${s.heartRate} bpm ±${s.variability}`}</Chip>
           <Chip>{s.rhythm === "regular" ? "Régulier" : "Irrégulier"}</Chip>
+    
           <Chip>
             {scanner?.model ?? "Aucun scanner"} · {scanner ? (nativeTemporalResolutionMs(scanner) ?? "?") : "?"} ms
+            {scanner?.rotationTime.value ? ` · rot. ${(scanner.rotationTime.value / 1000).toFixed(2).replace(".", ",")} s` : ""}
           </Chip>
           <Chip>{s.weightKg} kg</Chip>
           <Chip>{s.tubeVoltageKv} kV</Chip>

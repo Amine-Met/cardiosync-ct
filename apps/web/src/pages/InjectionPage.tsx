@@ -1,18 +1,11 @@
-import {
-  bolusTracking,
-  computeInjection,
-  enhancementCurve,
-  getScanner,
-  injectionChecks,
-  type CheckLevel,
-  type TubeVoltageKv,
-} from "@app/core";
 import { InjectionChart } from "../components/InjectionChart";
 import { Card, fmt, Metric, Segmented, Slider } from "../components/ui";
 import { useSession } from "../store/session";
 
+import { getScanner, type CheckLevel, type TubeVoltageKv } from "@app/core";
+import { KVS, useInjectionModel } from "../hooks/useInjectionModel";
+
 const CONCENTRATIONS = [300, 320, 350, 370, 400];
-const KVS: TubeVoltageKv[] = [70, 80, 100, 120];
 
 const CHECK_UI: Record<CheckLevel, { icon: string; box: string }> = {
   ok: { icon: "✓", box: "border-green-300 bg-green-50" },
@@ -26,40 +19,9 @@ export function InjectionPage() {
   const s = useSession();
   const { update } = s;
   const scanner = getScanner(s.scannerId);
-
-  const inj = computeInjection({
-    concentrationMgIPerMl: s.concentration,
-    flowRateMlPerS: s.flowRate,
-    volumeMl: s.volumeMl,
-    flushVolumeMl: s.flushMl,
-    weightKg: s.weightKg,
-  });
-
-  const durationS = Math.ceil(Math.max(60, s.arrivalS + inj.injectionDurationS + s.delayS + s.scanDurationS + 20) / 5) * 5;
-  const paramsFor = (kv: TubeVoltageKv) => ({
-    idrGIPerS: inj.iodineDeliveryRateGIPerS,
-    injectionDurationS: inj.injectionDurationS,
-    tubeVoltageKv: kv,
-    weightKg: s.weightKg,
-    arrivalTimeS: s.arrivalS,
-  });
-
-  const curve = enhancementCurve(paramsFor(s.tubeVoltageKv), durationS);
-  const timeline = bolusTracking(curve, s.thresholdHu, s.delayS, s.scanDurationS);
-  const kvPeaks = KVS.map((kv) => ({
-    kv,
-    peak: kv === s.tubeVoltageKv ? timeline.peakHu : Math.max(...enhancementCurve(paramsFor(kv), durationS).map((p) => p.hu)),
-  }));
+  
+  const { inj, durationS, curve, timeline, kvPeaks, checks } = useInjectionModel();
   const maxPeak = Math.max(...kvPeaks.map((k) => k.peak), s.referenceHu ?? 0) * 1.1;
-
-  const checks = injectionChecks({
-    flowRateMlPerS: s.flowRate,
-    declaredMaxRateMlPerS: s.maxRateMlS,
-    contrastReactionHistory: s.contrastReaction,
-    timeline,
-    arrivalTimeS: s.arrivalS,
-    injectionDurationS: inj.injectionDurationS,
-  });
 
   return (
     <>
@@ -82,7 +44,7 @@ export function InjectionPage() {
               </select>
             </label>
             <label className="grid gap-1 text-sm font-medium text-slate-600">
-              Débit max (mL/s)
+                Limite du cathéter (mL/s)
               <input type="number" min={0.5} max={10} step={0.5} placeholder="cathéter"
                 className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-900"
                 value={s.maxRateMlS ?? ""}
@@ -167,7 +129,7 @@ export function InjectionPage() {
                       <div className={`h-5 rounded ${kv === s.tubeVoltageKv ? "bg-teal-700" : "bg-slate-300"}`}
                         style={{ width: `${(peak / maxPeak) * 100}%` }} />
                       {s.referenceHu !== null && (
-                        <div className="absolute inset-y-[-3px] w-0.5 bg-green-600" style={{ left: `${(s.referenceHu / maxPeak) * 100}%` }} />
+                        <div className="absolute -inset-y-0.75 w-0.5 bg-green-600" style={{ left: `${(s.referenceHu / maxPeak) * 100}%` }} />
                       )}
                     </div>
                     <span className="w-16 text-right font-mono text-sm">{fmt(peak)} HU</span>

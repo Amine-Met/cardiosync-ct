@@ -1,0 +1,32 @@
+{
+  "id": "siemens-naeotom-alpha-pro",
+  "vendor": "Siemens Healthineers",
+  "model": "NAEOTOM Alpha.Pro",
+  "architecture": "dual-source",
+  "detector": "photon-counting",
+  "detectorConfiguration": "2 × 4 cm, QuantaMax",
+  "rotationTime": {
+    "value": 250, "unit": "ms", "status": "to-verify",
+    "method": "Déduit : pitch max × couverture / vitesse max (3,2 × 38,4 / 491)",
+    "source": { "label": "Siemens Healthineers, « Gamme PCCT – La Classe NAEOTOM Alpha », diapositive 147 (2026)" }
+  },
+  "nativeTemporalResolution": {
+    "value": 66, "unit": "ms", "status": "verified",
+    "source": { "label": "Siemens Healthineers, « Gamme PCCT – La Classe NAEOTOM Alpha », diapositive 147 (2026)" },
+    "verifiedAt": "2026-10-25"
+  },
+  "zCoverage": {
+    "value": 38.4, "unit": "mm", "status": "to-verify",
+    "method": "Fiche : 4 cm nominal ; valeur collimatée à confirmer",
+    "source": { "label": "Siemens Healthineers, « Gamme PCCT – La Classe NAEOTOM Alpha », diapositive 147 (2026)" }
+  },
+  "maxTableSpeed": {
+    "value": 491, "unit": "mm/s", "status": "verified", "method": "Pitch max 3,2",
+    "source": { "label": "Siemens Healthineers, « Gamme PCCT – La Classe NAEOTOM Alpha », diapositive 147 (2026)" },
+    "verifiedAt": "2026-10-25"
+  },
+  "maxPitch": 3.2,
+  "ecgModes": ["prospective-sequential", "retrospective-spiral", "high-pitch-spiral"],
+  "motionCorrection": [],
+  "dataVersion": "2026.10-draft"
+}

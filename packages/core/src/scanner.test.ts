@@ -16,9 +16,34 @@ describe("base scanners", () => {
     const force = getScanner("siemens-somatom-force");
     expect(force && nativeTemporalResolutionMs(force)).toBe(66);
   });
+  
+  it("une couverture manquante reste null, jamais une valeur inventée", () => {
+    const force = getScanner("siemens-somatom-force")!;
+    const missing = ScannerSchema.parse({ ...force, zCoverage: { value: null, unit: "mm", status: "missing" } });
+    expect(missing.zCoverage.value).toBeNull();
+  });
 
-  it("Alpha.Prime : couverture z manquante = null, jamais une valeur inventée", () => {
-    expect(getScanner("siemens-naeotom-alpha-prime")?.zCoverage.value).toBeNull();
+  it("Alpha.Pro et Alpha.Peak : 66 ms vérifiés ; Alpha.Prime : 125 ms vérifiés", () => {
+    for (const [id, tr] of [["siemens-naeotom-alpha-pro", 66], ["siemens-naeotom-alpha-peak", 66], ["siemens-naeotom-alpha-prime", 125]] as const) {
+      const s = getScanner(id)!;
+      expect(nativeTemporalResolutionMs(s)).toBe(tr);
+      expect(s.nativeTemporalResolution.status).toBe("verified");
+    }
+  });
+
+  it("Alpha.Peak : vitesse de table 737 mm/s au pitch 3,2", () => {
+    const peak = getScanner("siemens-naeotom-alpha-peak")!;
+    expect(peak.maxTableSpeed?.value).toBe(737);
+    expect(peak.maxPitch).toBe(3.2);
+  });
+
+  it("cohérence : vitesse ≈ pitch × couverture / rotation (écart < 2 %)", () => {
+    for (const s of scanners) {
+      const speed = s.maxTableSpeed?.value, pitch = s.maxPitch, cov = s.zCoverage.value, rot = s.rotationTime.value;
+      if (!speed || !pitch || !cov || !rot) continue;
+      const computed = (pitch * cov) / (rot / 1000);
+      expect(Math.abs(computed - speed) / speed).toBeLessThan(0.02);
+    }
   });
 });
 

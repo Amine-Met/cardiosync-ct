@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "pnpm --filter web dev",
     "test": "pnpm --filter @app/core test:run",
-    "typecheck": "pnpm --filter @app/core typecheck"
+    "typecheck": "pnpm -r typecheck"  
   },
   "keywords": [],
   "author": "",

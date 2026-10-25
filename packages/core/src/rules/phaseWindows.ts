@@ -3,7 +3,7 @@ import { illustrativeQtMs } from "../models/ecg";
 import type { RrStats } from "../variability";
 
 /** Version des règles : affichée dans l'app à côté de chaque proposition. */
-export const RULESET_VERSION = "DEMO-RULES v0.1 (non validées cliniquement)";
+export const RULESET_VERSION = "DEMO-RULES v0.1, non validées cliniquement";
 
 export type WindowKind = "diastasis" | "end-systole";
 export type PhaseLevel = "candidate" | "caution" | "review";
@@ -53,7 +53,9 @@ export interface PhaseEvaluation {
   paddingMs: number;
   level: PhaseLevel;
   reasons: string[];
-  ruleset: string;
+  ruleset: string;  
+  /** Raisons qui imposent une revue clinique (vide si aucune). */
+  reviewReasons: string[];
 }
 
 const inside = (t: number, w: TimeWindow) => t >= w.startMs && t <= w.endMs;
@@ -80,16 +82,14 @@ export function evaluatePhase(input: PhaseInput): PhaseEvaluation {
       `La fenêtre diastolique modélisée (${Math.round(w.diastasis.widthMs)} ms) est plus courte que l'empreinte de ${tr} ms ; la télésystole devient candidate.`,
     );
   }
+  
+  const reviewReasons: string[] = [];
+  if (tr === null) reviewReasons.push("Résolution temporelle du scanner non renseignée.");
+  if (irregular) reviewReasons.push("Rythme déclaré irrégulier : évaluation clinique et protocole du site requis.");
+  reasons.push(...reviewReasons);
 
-  let level: PhaseLevel = "candidate";
-  if (tr === null) {
-    level = "review";
-    reasons.push("Résolution temporelle du scanner non renseignée.");
-  }
-  if (irregular) {
-    level = "review";
-    reasons.push("Rythme déclaré irrégulier : évaluation clinique et protocole du site requis.");
-  }
+  let level: PhaseLevel = reviewReasons.length > 0 ? "review" : "candidate";
+
   if (level !== "review") {
     if (!primaryFits) {
       level = "caution";
@@ -103,5 +103,5 @@ export function evaluatePhase(input: PhaseInput): PhaseEvaluation {
     }
   }
 
-  return { primary, alternative, primaryFits, centerMs, phasePercent, paddingMs, level, reasons, ruleset: RULESET_VERSION };
+  return { primary, alternative, primaryFits, centerMs, phasePercent, paddingMs, level, reasons, reviewReasons, ruleset: RULESET_VERSION };
 }

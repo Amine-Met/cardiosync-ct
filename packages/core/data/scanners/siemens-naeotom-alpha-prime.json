@@ -4,9 +4,28 @@
   "model": "NAEOTOM Alpha.Prime",
   "architecture": "single-source",
   "detector": "photon-counting",
-  "rotationTime": { "value": 250, "unit": "ms", "status": "to-verify", "source": { "label": "Fiche technique constructeur (à renseigner)" } },
-  "nativeTemporalResolution": { "value": 125, "unit": "ms", "status": "to-verify", "method": "Demi-rotation, single-source", "source": { "label": "Fiche technique constructeur (à renseigner)" } },
-  "zCoverage": { "value": null, "unit": "mm", "status": "missing" },
+  "detectorConfiguration": "1 × 6 cm, QuantaMax",
+  "rotationTime": {
+    "value": 250, "unit": "ms", "status": "to-verify",
+    "method": "Déduit : pitch max × couverture / vitesse max (1,5 × 57,6 / 345)",
+    "source": { "label": "Siemens Healthineers, « Gamme PCCT – La Classe NAEOTOM Alpha », diapositive 147 (2026)" }
+  },
+  "nativeTemporalResolution": {
+    "value": 125, "unit": "ms", "status": "verified",
+    "source": { "label": "Siemens Healthineers, « Gamme PCCT – La Classe NAEOTOM Alpha », diapositive 147 (2026)" },
+    "verifiedAt": "2026-10-25"
+  },
+  "zCoverage": {
+    "value": 57.6, "unit": "mm", "status": "to-verify",
+    "method": "Fiche : 6 cm nominal ; valeur collimatée à confirmer",
+    "source": { "label": "Siemens Healthineers, « Gamme PCCT – La Classe NAEOTOM Alpha », diapositive 147 (2026)" }
+  },
+  "maxTableSpeed": {
+    "value": 345, "unit": "mm/s", "status": "verified", "method": "Pitch max 1,5",
+    "source": { "label": "Siemens Healthineers, « Gamme PCCT – La Classe NAEOTOM Alpha », diapositive 147 (2026)" },
+    "verifiedAt": "2026-10-25"
+  },
+  "maxPitch": 1.5,
   "ecgModes": ["prospective-sequential", "retrospective-spiral"],
   "motionCorrection": [],
   "dataVersion": "2026.10-draft"

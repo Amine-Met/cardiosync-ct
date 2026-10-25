@@ -44,6 +44,11 @@ describe("evaluatePhase (règles de démonstration)", () => {
     const ev = evaluatePhase({ stats: regular80, irregular: false, temporalResolutionMs: 66, manualPhasePercent: 10 });
     expect(ev.level).toBe("caution");
   });
+  
+  it("la revue clinique indique sa raison exacte", () => {
+    const ev = evaluatePhase({ stats: regular80, irregular: true, temporalResolutionMs: 66, manualPhasePercent: null });
+    expect(ev.reviewReasons).toEqual(["Rythme déclaré irrégulier : évaluation clinique et protocole du site requis."]);
+  });
 });
 
 describe("assessModes", () => {
@@ -56,10 +61,22 @@ describe("assessModes", () => {
     expect(byMode("prospective-sequential", modes).detail).toContain("3 position(s)");
     expect(byMode("single-beat-volume", modes).status).toBe("unavailable");
   });
-
-  it("Alpha.Prime : pas de high-pitch, couverture non vérifiée signalée", () => {
+  
+  it("Alpha.Prime : pas de high-pitch, 3 positions de table", () => {
     const modes = assessModes(getScanner("siemens-naeotom-alpha-prime")!, ev);
     expect(byMode("high-pitch-spiral", modes).status).toBe("unavailable");
-    expect(byMode("prospective-sequential", modes).detail).toContain("Couverture z non vérifiée");
+    expect(byMode("prospective-sequential", modes).detail).toContain("3 position(s)");
+  });
+
+  it("Alpha.Pro : high-pitch soumis à une règle constructeur, 4 positions pour 38,4 mm", () => {
+    const modes = assessModes(getScanner("siemens-naeotom-alpha-pro")!, ev);
+    expect(byMode("high-pitch-spiral", modes).status).toBe("vendor-rule-required");
+    expect(byMode("prospective-sequential", modes).detail).toContain("4 position(s)");
+  });
+
+  it("couverture inconnue : signalée comme non vérifiée", () => {
+    const force = getScanner("siemens-somatom-force")!;
+    const noCov = { ...force, zCoverage: { value: null, unit: "mm" as const, status: "missing" as const } };
+    expect(byMode("prospective-sequential", assessModes(noCov, ev)).detail).toContain("Couverture z non vérifiée");
   });
 });

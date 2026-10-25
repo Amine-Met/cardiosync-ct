@@ -40,9 +40,15 @@ export const ScannerSchema = z.object({
   model: z.string().min(1),
   architecture: z.enum(["single-source", "dual-source"]),
   detector: z.enum(["energy-integrating", "photon-counting", "dual-layer"]),
+  /** Configuration du détecteur telle qu'annoncée (ex. « 2 × 6 cm, QuantaMax »). */
+  detectorConfiguration: z.string().optional(),
   rotationTime: sourcedNumber("ms"),
   nativeTemporalResolution: sourcedNumber("ms"),
   zCoverage: sourcedNumber("mm"),
+  /** Vitesse de table maximale annoncée. */
+  maxTableSpeed: sourcedNumber("mm/s").optional(),
+  /** Pitch associé à la vitesse de table maximale. */
+  maxPitch: z.number().positive().optional(),
   /** Résolution « effective » annoncée après correction de mouvement : jamais utilisée comme native. */
   effectiveTemporalResolutionClaim: z
     .object({
