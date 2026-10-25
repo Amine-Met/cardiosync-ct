@@ -15,17 +15,19 @@ interface EcgChartProps {
   phaseUncertainty: TimeWindow;
   temporalResolutionMs: number | null;
   scannerLabel: string;
+    candidates: { window: TimeWindow; label: string; tone: "good" | "caution" }[];      
 }
 
 const W = 1000;
-const H = 280;
+const H = 310;
 const LEFT = 56;
 const RIGHT = 16;
 const TRACE_TOP = 44;
 const TRACE_BOTTOM = 190;
 const LANE_Y = 204;
 const LANE_H = 22;
-const AXIS_Y = 250;
+const LANE2_Y = 232;
+const AXIS_Y = 270;
 
 const COLORS = {
   paper: "#FFFBFA",
@@ -38,6 +40,8 @@ const COLORS = {
   endSystole: "#D46F22",
   diastole: "#3C7FC4",
   footprint: "#7446D0",
+  good: "#23915A",
+  caution: "#D9A21B",
 };
 
 export function EcgChart({
@@ -48,6 +52,7 @@ export function EcgChart({
   phaseUncertainty,
   temporalResolutionMs,
   scannerLabel,
+  candidates,
 }: EcgChartProps) {
   const fromMs = -200;
   const toMs = Math.max(rrMs, maxRrMs) + 150;
@@ -122,12 +127,16 @@ export function EcgChart({
       {band(phases.endSystole, COLORS.endSystole, "Télésystole")}
       {band(phases.diastole, COLORS.diastole, "Diastole")}
 
+        {/* Fenêtres candidates (HYP) */}
+      <text x={LEFT - 8} y={LANE2_Y + 15} textAnchor="end" fontSize={11} className="fill-slate-500">Fenêtres</text>
+      {candidates.map((c) => band(c.window, c.tone === "good" ? COLORS.good : COLORS.caution, c.label))}
+
       {/* Incertitude : position possible de l'empreinte */}
       {footprint && hasSpread && (
         <rect
           x={x(phaseUncertainty.startMs - half)} y={TRACE_TOP - 10}
           width={x(phaseUncertainty.endMs + half) - x(phaseUncertainty.startMs - half)}
-          height={LANE_Y + LANE_H + 4 - (TRACE_TOP - 10)}
+          height={LANE2_Y + LANE_H + 4 - (TRACE_TOP - 10)}
           fill={COLORS.uncertainty}
         />
       )}
@@ -138,7 +147,7 @@ export function EcgChart({
           <rect
             x={x(footprint.startMs)} y={TRACE_TOP - 10}
             width={x(footprint.endMs) - x(footprint.startMs)}
-            height={LANE_Y + LANE_H + 4 - (TRACE_TOP - 10)}
+            height={LANE2_Y + LANE_H + 4 - (TRACE_TOP - 10)}
             rx={5} fill={COLORS.footprint} fillOpacity={0.1}
             stroke={COLORS.footprint} strokeWidth={2.2}
           />
